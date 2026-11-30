@@ -58,6 +58,8 @@ const REGISTRATION_SURFACES = [...SEEDING_SURFACES, ...CHECKOUT_SURFACES]
 const EXEMPT: Record<string, string> = {
   'pr-uzenetsor-kapu.py':
     'LOCAL: dev-agent gate (no gh pr create/merge while a message waits unread), wired only in agents/bit settings (gitignored); seeding it is a separate decision',
+  'hirdetes-elokeszites-kapu.py':
+    'LOCAL, Copy-only by design: blocks Copy handing in ad copy before it loaded the ad skills and read the references (Nova 25414, Zsolt TG 25273, 2026-11-02); wired only in agents/copy/.claude/settings.json (gitignored), since only Copy hands in ad copy and its paths and skill names are Copy\'s; seeding it is a separate decision',
   'ledger_lib.py':
     'shared library imported by the ledger hooks; not itself a hook',
   'command_prompt.py':
