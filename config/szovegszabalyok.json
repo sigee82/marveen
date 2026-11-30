@@ -1,5 +1,5 @@
 {
-  "verzio": "copy-2026-10-26.6",
+  "verzio": "copy-2026-11-30.7",
   "forras": "agents/copy/munka/szovegszabalyok-20261015/build_tiltolista.py (ebbol generalva, kezzel NE szerkeszd)",
   "megjegyzes": "A 'manual' (szemantikus) szabalyok itt nincsenek: azok a Google-doksiban (1m4WUpnxInyQYaXqNQopPoQhHfMCa5mcncuA42ILU_9c) es a szovegszabalyok-tiltolista.json-ban allnak. Mufajok a Bit-listan tul: lecke, hirdetes.",
   "szabalyok": [
@@ -545,9 +545,9 @@
         "hirlevel"
       ],
       "tipus": "regex",
-      "minta": "(?i)\\b(két\\s+|egy\\s+)?(amerikai|angol|brit|német|japán|svéd|ausztrál|kanadai|olasz|francia)\\s+kutató(k|ja|i)?\\b(?![\\w ]{0,40}(egyetem|intézet|központ))",
+      "minta": "(?i)\\b(két\\s+|egy\\s+)?(amerikai|angol|brit|német|japán|svéd|ausztrál|kanadai|olasz|francia|holland|dán|finn|norvég|spanyol|izraeli|kínai|koreai)\\s+(kutató(k|ja|i)?|immunológus(ok)?|tudós(ok)?|professzor(ok)?|orvos(ok)?|szakorvos(ok)?|dietetikus(ok)?|pszichológus(ok)?|kutatócsoport(ja)?)\\b(?!\\s+(társaság|szövetség|kamar|egyesület|akadémi))(?!,?\\s+(?-i:(?:Dr\\.\\s+|Prof\\.\\s+)?[A-ZÁÉÍÓÖŐÚÜŰ][\\w.'-]*\\s+(?:[A-ZÁÉÍÓÖŐÚÜŰ]\\.\\s+)?[A-ZÁÉÍÓÖŐÚÜŰ]))",
       "szint": "stop",
-      "miert": "Nemzetiseg-cimke a kutato helyett ('Két amerikai kutató'). Forras: Eszter TG 2626 (2026-10-08), megerositve TG 2869-2870 (2026-10-10)",
+      "miert": "Nemzetiseg-cimke a szakember neve helyett ('Két amerikai kutató', 'Egy amerikai immunológus, az X Egyetem kutatója'). Forras: Eszter TG 2626 (2026-10-08), megerositve TG 2869-2870 (2026-10-10); BOVITVE v15.7: Eszter doksi-komment 'nevezzük nevén' (doco.ppeVlU5f8CbDFLwmzimCFw, 2026-11-26, immunerosites tudasanyag 1WJ3k7ZD2x...) -- a korabbi 'egyetem/intezet a kozelben' kivetel pont ezt engedte at",
       "rossz_pelda": "Két amerikai kutató összefoglalója szerint",
       "jo_pelda": "Seung K. Lee és Adel A. Kader, a Kaliforniai Egyetem (Davis) kutatóinak összefoglalója szerint"
     },
