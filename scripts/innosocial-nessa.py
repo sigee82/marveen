@@ -55,6 +55,9 @@ MEGLEVO POSZTHOZ PIN: a posts listaban {"add_pinterest_to": <poszt id>, "pintere
 EGY VIDEO = EGY PIN: ha egy percben ket poszt ugyanarra a csatornara (YouTube, Pinterest) menne, megallok -- a 20:00-as
 Reel, FB-video es YouTube-masolat ugyanaz a video, ezekbol EGYHEZ kerjen pint.
 
+VIDEO: a moov blokknak (index) az mdat ELOTT kell allnia, mp4-nel es mov-nal is. Ha hatul van, a --proba es az eles futas
+is megall, mielott barmi a szerverre menne, es kiirja a javito ffmpeg-parancsot. A fajlt nem irja at.
+
   innosocial-nessa.py <csomag-mappa> --proba    dry-run only (nothing written), shows what would happen
   innosocial-nessa.py <csomag-mappa>            dry-run, then the real run (pending_review), then status + links
 """
@@ -64,6 +67,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -140,6 +144,53 @@ def ffprobe_video(path):
     if rot in (90, 270):
         w, h = h, w
     return float((j.get('format') or {}).get('duration') or 0), w, h
+
+
+def moov_first(path):
+    """True: the moov box (the index) stands before the first mdat; False: after it; None: not a readable MP4 / MOV.
+    The same reading as the app's Mp4Faststart::isFaststart, which decides whether the server rewrites the file."""
+    size = os.path.getsize(path)
+    seen = []
+    with open(path, 'rb') as f:
+        pos = 0
+        while pos < size:
+            f.seek(pos)
+            h = f.read(16)
+            if len(h) < 8:
+                return None
+            n = int.from_bytes(h[:4], 'big')
+            if n == 1:
+                if len(h) < 16:
+                    return None
+                n = int.from_bytes(h[8:16], 'big')
+            elif n == 0:
+                n = size - pos
+            if n < 8 or pos + n > size:
+                return None
+            seen.append(h[4:8])
+            pos += n
+    if b'moov' not in seen or b'mdat' not in seen:
+        return None
+    return seen.index(b'moov') < seen.index(b'mdat')
+
+
+def moov_check(posts, d):
+    """Stops on a video whose moov stands after the mdat. The server moves it to the front on upload, so the md5 read
+    back differs from the package's, and the uploader stops with the post left a DRAFT that holds its slot (#1816,
+    #1856). A file neither side can read passes: the server leaves that one as it is. Nothing is rewritten here."""
+    bad = {}
+    for i, p in enumerate(posts, 1):
+        if p.get('video') and moov_first(os.path.join(d, p['video'])) is False:
+            bad.setdefault(p['video'], []).append(i)
+    if not bad:
+        return
+    msg = 'a video indexe (moov) a fajl vegen all, a szerver feltolteskor atirna, es a poszt piszkozatban ragadna. Semmi nem ment ki.'
+    for v, nums in bad.items():
+        stem, ext = os.path.splitext(v)
+        new = stem + '-faststart' + ext
+        msg += (f'\n{", ".join(map(str, nums))}. poszt: {v}. Javitas (minosegromlas nelkul), majd a posztok.json-ban "video": "{new}":'
+                f'\n  ffmpeg -i {shlex.quote(os.path.join(d, v))} -c copy -movflags +faststart {shlex.quote(os.path.join(d, new))}')
+    fail(msg)
 
 
 def youtube_leg(i, p, d):
@@ -291,6 +342,7 @@ def main():
                                                              if story else 'a Reel legfeljebb 90 mp'))
     if not pkg.get('posts'):
         fail('nincs poszt a csomagban')
+    moov_check(pkg['posts'], d)
     yt_texts = [t for i, p in enumerate(pkg['posts'], 1) if 'youtube' in p for t in youtube_leg(i, p, d)]
     szovegkapu([(f'{i}. poszt {k}', p.get(k) or '') for i, p in enumerate(pkg['posts'], 1) for k in ('text', 'first_comment')] + yt_texts + pin_texts,
                'poszt', 'innosocial')
